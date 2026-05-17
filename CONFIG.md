@@ -57,7 +57,7 @@ Accepted top-level keys:
 
 | Key                       | Type    | Description                                                                                                                                                                 |
 | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `provider`                | string  | Provider name. Built-ins are `openrouter`, `openai`, `anthropic`, `gemini`/`google`, and `ollama`; custom provider aliases are also accepted. Default: `openrouter`.        |
+| `provider`                | string  | Provider name. Built-ins are `openrouter`, `openai`, `anthropic`, `gemini`/`google`, `ollama`, and `bedrock`; custom provider aliases are also accepted. Default: `openrouter`. |
 | `model`                   | string  | Model name. Default: `deepseek/deepseek-v4-flash`.                                                                                                                          |
 | `max_tokens`              | integer | Maximum response tokens. Default: `8192`.                                                                                                                                   |
 | `max_agent_turns`         | integer | Maximum agent turns per response. Default: `100`.                                                                                                                           |
@@ -117,6 +117,30 @@ If `mcp_servers` is omitted (`null`) and the `mcp` feature is enabled, zerostack
 adds a default Exa Web Search MCP server at `https://mcp.exa.ai/mcp` with the
 `x-api-key` header set to `EXA_API_KEY` when that environment variable is set.
 Set `"mcp_servers": {}` to disable all MCP servers.
+
+## AWS Bedrock provider
+
+When using the `bedrock` provider, authentication uses the standard AWS credential chain instead of an API key. Set the following environment variables:
+
+- `AWS_REGION` or `AWS_DEFAULT_REGION` - AWS region (e.g., `us-east-1`)
+- `AWS_PROFILE` (optional) - AWS profile name for credential selection
+
+Model IDs should use the Bedrock format, such as:
+- `anthropic.claude-3-5-sonnet-20241022-v2:0`
+- `meta.llama3-1-70b-instruct-v1:0`
+
+Bedrock uses the AWS SDK's credential chain, which supports:
+- Environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`)
+- AWS profiles in `~/.aws/credentials` (via `AWS_PROFILE`)
+- IAM roles (when running on EC2, ECS, Lambda, etc.)
+- AWS SSO
+
+Example:
+```bash
+export AWS_REGION=us-east-1
+export AWS_PROFILE=my-bedrock-profile
+zerostack --provider bedrock --model anthropic.claude-3-5-sonnet-20241022-v2:0
+```
 
 ## ACP (Agent Communication Protocol) configuration
 

@@ -23,7 +23,7 @@ mcp = [
 acp = ["dep:agent-client-protocol"]
 
 [dependencies]
-rig = { version = "0.37", features = ["rmcp"] }
+rig = { version = "0.37", features = ["rmcp", "bedrock"] }
 rmcp = { version = "1.7", optional = true, default-features = false, features = [
     "client",
     "transport-child-process",
