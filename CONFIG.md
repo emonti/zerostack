@@ -120,22 +120,30 @@ Set `"mcp_servers": {}` to disable all MCP servers.
 
 ## AWS Bedrock provider
 
-When using the `bedrock` provider, authentication uses the standard AWS credential chain instead of an API key. Set the following environment variables:
+When using the `bedrock` provider, authentication uses the standard AWS credential chain instead of an API key. There is no `BEDROCK_API_KEY` — you must have valid AWS credentials configured.
 
-- `AWS_REGION` or `AWS_DEFAULT_REGION` - AWS region (e.g., `us-east-1`)
-- `AWS_PROFILE` (optional) - AWS profile name for credential selection
+**Required:**
+- `AWS_REGION` or `AWS_DEFAULT_REGION` — AWS region where you have Bedrock access (e.g., `us-east-1`)
 
-Model IDs should use the Bedrock format, such as:
+**Credentials (one of the following):**
+- `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (+ `AWS_SESSION_TOKEN` for temporary/STS credentials) — explicit credentials via environment
+- `AWS_PROFILE` — named profile from `~/.aws/credentials` / `~/.aws/config`
+- IAM role attached to the instance/task/function (EC2, ECS, Lambda, etc.)
+- AWS SSO session (via `aws sso login`)
+
+Model IDs use the Bedrock format, such as:
 - `anthropic.claude-3-5-sonnet-20241022-v2:0`
 - `meta.llama3-1-70b-instruct-v1:0`
 
-Bedrock uses the AWS SDK's credential chain, which supports:
-- Environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`)
-- AWS profiles in `~/.aws/credentials` (via `AWS_PROFILE`)
-- IAM roles (when running on EC2, ECS, Lambda, etc.)
-- AWS SSO
+Example with explicit credentials:
+```bash
+export AWS_REGION=us-east-1
+export AWS_ACCESS_KEY_ID=AKIA...
+export AWS_SECRET_ACCESS_KEY=...
+zerostack --provider bedrock --model anthropic.claude-3-5-sonnet-20241022-v2:0
+```
 
-Example:
+Example with a named profile:
 ```bash
 export AWS_REGION=us-east-1
 export AWS_PROFILE=my-bedrock-profile
